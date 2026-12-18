@@ -1,3 +1,8 @@
 *.out
 .vscode
 __pycache__/
+.ipynb_checkpoints/
+.DS_Store
+.venv/
+.nbody-main-*/
+frames.bin

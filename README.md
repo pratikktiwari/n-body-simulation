@@ -24,8 +24,36 @@ without a build step or external libraries, with its HTML, styles and JavaScript
 kept in separate files; the single-orbit demonstration uses velocity-Verlet,
 while the N-body demo uses the notebooks' softened gravity and semi-implicit
 Euler update, with 1 to 400 bodies to keep the direct browser calculation
-manageable. To run it locally, open [simulation/index.html](./simulation/index.html)
+manageable. To run it locally, open [docs/index.html](./docs/index.html)
 directly in a browser.
+
+## Results
+
+The GPU versions ran on an NVIDIA Tesla T4 and the CPU version on one Intel Xeon
+thread, all on Google Colab but on separate machines. These are compute times
+per step in milliseconds, averaged over 100 steps without saving frames. They
+come from the saved output of [compare.ipynb](./compare.ipynb).
+
+| Bodies | CPU | Naive | Tiled | Optimised | Barnes-Hut |
+|---:|---:|---:|---:|---:|---:|
+| 16 | 0.004 | 0.012 | 0.027 | 0.004 | 0.064 |
+| 64 | 0.045 | 0.011 | 0.049 | 0.004 | 0.066 |
+| 256 | 0.573 | 0.023 | 0.023 | 0.005 | 0.078 |
+| 1,024 | 9.907 | 0.096 | 0.068 | 0.011 | 0.156 |
+| 2,048 | 27.772 | 0.194 | 0.123 | 0.033 | 0.199 |
+| 4,096 | 88.638 | 0.377 | 0.232 | 0.117 | 0.265 |
+| 8,192 | 381.007 | 0.698 | 0.397 | 0.408 | 0.360 |
+| 10,000 | 565.237 | 0.824 | 0.509 | 0.639 | 0.412 |
+
+The order can change in a longer run. With 10,000 bodies, 1,000 steps and a frame
+every two steps, optimised CUDA took 0.65 s of compute time, Barnes-Hut 1.03 s,
+tiled 1.20 s, naive 1.74 s and the CPU 564.8 s. The timers do not cover exactly
+the same work, as explained in
+[Reading the performance results](#reading-the-performance-results).
+
+Animations of that run: [CPU](./cpu/nbody.gif), [naive](./gpu_naive/nbody.gif),
+[tiled](./gpu_tiled/nbody.gif), [optimised](./gpu_optimised/nbody.gif) and
+[Barnes-Hut](./gpu_barnes_hut/nbody.gif). Each file is about 19 MB.
 
 ## How the GPU implementations differ
 
@@ -210,6 +238,17 @@ it means rerunning the source and compilation cells as well.
 
 ## Running the notebooks
 
+The saved CSV files use [Git LFS](https://git-lfs.com), so install it before
+cloning to get their contents rather than small pointer files. Then install the
+Python packages:
+
+```bash
+git lfs install
+git clone https://github.com/pratikktiwari/n-body-simulation.git
+cd n-body-simulation
+python -m pip install -r requirements.txt
+```
+
 The CPU notebook needs a C++ compiler, while the CUDA notebooks need an NVIDIA
 GPU, a compatible driver and the CUDA toolkit with `nvcc`. Apple Silicon cannot
 run these CUDA kernels. Python 3.10+, Jupyter/IPython, NumPy, pandas, Matplotlib
@@ -294,6 +333,12 @@ are not needed:
 | `GIF_FILE` | `nbody.gif` | Animation of the main run |
 | Shared export | `run.json` | Main settings, hardware, frame steps and output checksums |
 | Shared export | `scaling.json` | Benchmark settings, hardware, timing scope and CSV checksum |
+
+The repository currently includes `run.json`, `scaling.json` and the CSV files for
+the CPU version only, and those came from a later run on a MacBook Pro rather than
+the Colab run in [Results](#results). Run the CUDA notebooks to create the GPU
+exports before rerunning [compare.ipynb](./compare.ipynb); until then, it skips
+the GPU versions. Its saved output still shows the full comparison.
 
 Every variant now saves the initial state as step zero, then a frame after each
 completed save interval. With a save interval of two, the labels are
