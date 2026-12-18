@@ -428,3 +428,7 @@ exercise the CUDA output formats without pretending to measure GPU performance;
 the CUDA kernels still need to be compiled and run on an NVIDIA GPU. Notebook
 setup tests cover local root/variant folders and a simulated Colab Drive mount,
 including project paths with spaces and importing the helper in a fresh process.
+
+## License
+
+This project is available under the [MIT License](./LICENSE).
